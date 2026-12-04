@@ -3,7 +3,7 @@ import { NavigationMenu } from '#/components/navigation-menu'
 import { ThemeToggle } from '#/components/theme-toggle'
 import { Yeeetling, getYeeetlingDesign } from '#/components/yeeetling'
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
-import { ArrowIcon, Brand, GitHubIcon } from '#/components/brand'
+import { ArrowIcon, Brand, CoffeeIcon, GitHubIcon } from '#/components/brand'
 import { getPublicPlatformConfig, getSession } from '#/server/functions'
 import { canonicalLink, socialMeta } from '#/lib/seo'
 
@@ -377,6 +377,9 @@ function Home() {
           <Link to="/promo">Promo</Link>
           <a href={repositoryUrl}>
             <GitHubIcon /> GitHub
+          </a>
+          <a href="https://buymeacoffee.com/nearbycoder">
+            <CoffeeIcon /> Buy me a coffee
           </a>
         </nav>
         <span>MIT licensed · © {new Date().getFullYear()}</span>
