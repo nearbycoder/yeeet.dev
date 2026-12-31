@@ -6,6 +6,7 @@ import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { ArrowIcon, Brand, CoffeeIcon, GitHubIcon } from '#/components/brand'
 import { getPublicPlatformConfig, getSession } from '#/server/functions'
 import { canonicalLink, socialMeta } from '#/lib/seo'
+import { useCountedPage } from '#/lib/visits'
 
 export const Route = createFileRoute('/')({
   beforeLoad: async () => {
@@ -43,6 +44,7 @@ const crew = [
 ]
 
 function Home() {
+  useCountedPage()
   const { docsUrl, siteDomain } = Route.useLoaderData()
 
   return (

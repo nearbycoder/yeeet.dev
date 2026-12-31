@@ -7,6 +7,7 @@ import { NavigationMenu } from '#/components/navigation-menu'
 import { PromoFilm } from '#/components/promo-film'
 import { ThemeToggle } from '#/components/theme-toggle'
 import { canonicalLink, socialMeta } from '#/lib/seo'
+import { useCountedPage } from '#/lib/visits'
 import {
   PROMO_DURATION,
   PROMO_FPS,
@@ -118,6 +119,7 @@ function PromoCapture({ initial }: { initial: number }) {
 }
 
 function PromoPlayerPage({ initial }: { initial: number }) {
+  useCountedPage()
   const { docsUrl } = Route.useLoaderData()
   const [t, setT] = useState(initial)
   const [playing, setPlaying] = useState(false)

@@ -560,6 +560,25 @@ test('serves configured human and machine-readable docs', async () => {
   )
 })
 
+test('only docs.yeeet.dev counts visits', async () => {
+  const counter = 'https://app.bloodhog.com'
+  for (const [host, counted] of [
+    ['docs.yeeet.dev', true],
+    ['docs.example.com', false],
+  ] as const) {
+    await withEnvironment({ DOCS_HOST: host }, async () => {
+      for (const path of ['/', '/unknown']) {
+        const page = maybeServeDocs(new Request(`https://${host}${path}`))
+        assert.ok(page)
+        const policy = page.headers.get('content-security-policy') ?? ''
+        assert.equal(policy.includes(`script-src ${counter} '`), counted)
+        assert.equal(policy.includes(`connect-src ${counter};`), counted)
+        assert.equal((await page.text()).includes(counter), counted)
+      }
+    })
+  }
+})
+
 test('docs host handles HEAD, unsupported methods, and unknown paths', async () => {
   await withEnvironment({ DOCS_HOST: 'docs.example.com' }, async () => {
     const head = maybeServeDocs(

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { Brand, GitHubIcon } from '#/components/brand'
 import { authClient } from '#/lib/auth-client'
 import { safeRedirectPath } from '#/lib/format'
+import { useCountedPage } from '#/lib/visits'
 import { ThemeToggle } from '#/components/theme-toggle'
 import { Yeeetling } from '#/components/yeeetling'
 import { getSession } from '#/server/functions'
@@ -23,6 +24,7 @@ export const Route = createFileRoute('/login')({
 })
 
 function Login() {
+  useCountedPage()
   const { redirect: redirectTo } = Route.useSearch()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [name, setName] = useState('')

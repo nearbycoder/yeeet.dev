@@ -1106,6 +1106,11 @@ const CONTENT_SECURITY_POLICY = [
   `style-src ${cspHash(DOCS_CSS)}`,
 ].join('; ')
 
+// docs.yeeet.dev counts its page views without cookies. An instance that
+// somebody else hosts has another docs host and no counter.
+const VISIT_COUNTER_ORIGIN = 'https://app.bloodhog.com'
+const VISIT_COUNTER = `<script async crossorigin="anonymous" referrerpolicy="no-referrer" src="${VISIT_COUNTER_ORIGIN}/t.js?k=bhp_ywWu4f41gw-z_cr3rXnbrVjblyWnbs0OPC3YHAfnZs8"></script>`
+
 const LLMS_TXT = String.raw`# Yeeet CLI documentation
 
 > Yeeet publishes static files with an optional on-demand Bun API and persistent SQLite database, managed HTTPS, and CDN caching. A site receives either a generated or chosen https://<name>.site.yeeet.dev URL.
@@ -1827,6 +1832,26 @@ function docsResponse(
   })
 }
 
+function docsPage(request: Request, html: string, status = 200) {
+  const type = 'text/html; charset=utf-8'
+  if (new URL(request.url).hostname.toLowerCase() !== 'docs.yeeet.dev')
+    return docsResponse(request, html, type, status)
+  const response = docsResponse(
+    request,
+    html.replace('</head>', `${VISIT_COUNTER}</head>`),
+    type,
+    status,
+  )
+  response.headers.set(
+    'content-security-policy',
+    CONTENT_SECURITY_POLICY.replace(
+      "connect-src 'none'",
+      `connect-src ${VISIT_COUNTER_ORIGIN}`,
+    ).replace('script-src ', `script-src ${VISIT_COUNTER_ORIGIN} `),
+  )
+  return response
+}
+
 function configuredDocument(value: string) {
   return value
     .replaceAll('https://docs.yeeet.dev', docsUrl())
@@ -1872,11 +1897,7 @@ export function maybeServeDocs(request: Request): Response | null {
   switch (url.pathname) {
     case '/':
     case '/index.html':
-      return docsResponse(
-        request,
-        configuredDocument(DOCS_HTML),
-        'text/html; charset=utf-8',
-      )
+      return docsPage(request, configuredDocument(DOCS_HTML))
     case '/docs.css':
       return docsResponse(
         request,
@@ -1934,11 +1955,6 @@ export function maybeServeDocs(request: Request): Response | null {
         },
       })
     default:
-      return docsResponse(
-        request,
-        NOT_FOUND_HTML,
-        'text/html; charset=utf-8',
-        404,
-      )
+      return docsPage(request, NOT_FOUND_HTML, 404)
   }
 }

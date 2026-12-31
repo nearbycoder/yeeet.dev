@@ -1,6 +1,7 @@
 import { NavigationMenu } from '#/components/navigation-menu'
 import { ThemeToggle } from '#/components/theme-toggle'
 import { canonicalLink, socialMeta } from '#/lib/seo'
+import { useCountedPage } from '#/lib/visits'
 import { useRef, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Brand } from '#/components/brand'
@@ -63,6 +64,7 @@ function randomSlug() {
 }
 
 function MascotLab() {
+  useCountedPage()
   const { docsUrl, siteDomain } = Route.useLoaderData()
   const [slug, setSlug] = useState('cosmic-pickle')
   const [phase, setPhase] = useState<YeeetlingPhase>('ready')
